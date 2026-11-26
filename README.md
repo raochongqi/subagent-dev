@@ -47,7 +47,7 @@ skills/subagent-driven-dev/
 │   ├── roles/                   # parent / owner / writer / reviewer / investigator 职责
 │   ├── quality.md               # 质量标准
 │   ├── ux.md                    # 交互与可用性检查项
-│   ├── visual-design.md         # 视觉设计核对（视口、截图、hash）
+│   ├── visual-design.md         # 设计件只画改动区、截图规则、看图助手模板
 │   ├── testing.md               # 测试要求
 │   ├── modules.md               # 任务拆分与模块边界
 │   ├── project-overlay.md       # 项目级覆盖配置
@@ -61,6 +61,15 @@ skills/subagent-driven-dev/
 │   └── check-alignment.sh       # 校验任务书与设计稿的一致性
 └── evals/evals.json             # 触发与行为评测用例
 ```
+
+## 外观任务的几条约定
+
+- **设计件只画改动区**：一个菜单、一行、一个下拉，按真实宽度和真实样式常量摆放，不复刻整页。整页复刻既贵又假，比出来的是假界面的差异。
+- **不拼图**：设计件与实现截图各自打开、逐项核对，结论写成一张表。并排图、对比页不产生新信息。
+- **图片只进一次性「看图助手」**：owner 拍一次图、派一个只读助手拿回 ≤10 行差异表，图片不进 owner 上下文。
+- **审核者自己看**：owner 的差异表只用来查漏报，不能代替审核者分别打开两张原图。
+
+细节见 `references/visual-design.md`。
 
 ## 更新与卸载
 

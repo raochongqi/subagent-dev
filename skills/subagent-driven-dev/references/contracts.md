@@ -9,20 +9,22 @@
 ```
 .docs/                        # 留存（进 git 的是文本）
 ├── tasks/<slug>.md           # 任务文档（六节，只追加）
-├── design/<slug>/            # 用户批准的设计稿 + 变体
-│   ├── mock.html|css|md      # 设计稿：文本，进 git（文件名随意，DESIGN.lock 指到它）
+├── design/<slug>/            # 用户批准的设计件 + 变体
+│   ├── fragment.html|css|md  # 设计件：文本，进 git，**只画这次要变的那一块**
 │   ├── variant-*.html        # 变体：进 git（能解释为什么选它）
 │   └── DESIGN.lock           # 路径 + sha256 + 视口 + 批准原话（文本，进 git）
 └── investigations/<slug>.md  # 调查结论（I0，文本，进 git）
 
 <worktree>/.dsh-tmp/<slug>/   # 过程产物（.gitignore 已忽略，随 worktree 一起消失）
-├── evidence/after.png        # 实现截图
-├── evidence/compare.png      # 并排图 / 差异图
+├── evidence/design.png       # 设计件渲染图（由 HTML 渲染出来的那一张）
+├── evidence/after-*.png      # 实现截图，一个状态一张
 └── *.log, *.mjs              # 实验、日志、临时脚本
 ```
 
+**不产出合成图**：没有 `compare.png`、没有并排图、没有差异图。设计与实现各自一张，分别打开比对。
+
 **为什么过程产物不进 `.docs`**：`.docs` 是「任务结束后还要看的东西」的存放处，不是工作台。
-截图、并排图、日志只在审核那几小时有用，合并后就没人看——放 `.dsh-tmp` 里，随 worktree 删除，不需要谁记得清。
+截图、日志只在审核那几小时有用，合并后就没人看——放 `.dsh-tmp` 里，随 worktree 删除，不需要谁记得清。
 （项目 `.gitignore` 里那条 `.docs/evidence/` 是旧约定，新任务不再写那里。）
 
 `<slug>` 同时是分支名 `task/<slug>` 与 worktree 目录名。三者必须一致，否则 `git worktree list` 的输出会变成谜语。
@@ -199,8 +201,9 @@ parent 合并时从任务文档抄这个 id 进合并提交的 `Review:`，不�
 
 项目规则禁止把文本之外的文件提交进 git（`*.png` / `*.jpg` / `*.docx` 已在 `.gitignore` 里全局忽略）。
 
-- **截图、并排图、图片变体、日志**：放 `<worktree>/.dsh-tmp/<slug>/`。这个目录被 `.gitignore` 忽略、随 worktree 删除，
+- **截图、图片变体、日志**：放 `<worktree>/.dsh-tmp/<slug>/`。这个目录被 `.gitignore` 忽略、随 worktree 删除，
   「不提交」和「不清理」是同一个动作。
+- **不拼图**：设计件与实现截图分别存放、分别打开。并排图、对比页、拖拽对比条不产生新信息，只是多一道手工活。
 - **设计稿做成文本**（HTML/CSS/MD）：能进 git、能 diff、能重新渲染。本项目 `.docs/design/85-label-styles`、
   `88-annotations` 都是这样，所以根本不存在「要留一张图」的问题。
 - 如果手上只有一张图（别人给的设计稿截图）：先问用户能不能换成文本样张，别自己决定留图——
@@ -218,7 +221,7 @@ parent 合并前再查一次：`git diff --name-only main task/<slug> | grep -Ei
 |---|---|
 | `.docs/tasks/<slug>.md` | 不删 |
 | `.docs/design/<slug>/`（设计稿 + `DESIGN.lock`，都是文本，随分支合并） | 不删 |
-| worktree（含其中的 `.dsh-tmp/<slug>/`：截图、并排图、日志、临时脚本） | **parent**：`node tools/wt.mjs remove` + `git branch -d`，临时产物随之一并消失 |
+| worktree（含其中的 `.dsh-tmp/<slug>/`：截图、日志、临时脚本） | **parent**：`node tools/wt.mjs remove` + `git branch -d`，临时产物随之一并消失 |
 
 因为过程产物全在 worktree 里，**owner 没有「清理主仓」这个动作**——它压根不往主仓写。
 删之前跑一次 `node tools/wt.mjs list`，输出贴进 §5。

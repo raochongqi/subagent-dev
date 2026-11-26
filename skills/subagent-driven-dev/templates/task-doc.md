@@ -100,7 +100,7 @@ worktree：`<worktree>`
 
 ### 1.7 验收标准 → 测试
 
-| AC | 测试名（外观任务可加截图） |
+| AC | 测试名（外观任务可加截图名） |
 |---|---|
 | AC1 | `<test name>` |
 
@@ -133,10 +133,15 @@ exit <code>
 
 ### 2.4 设计一致性（有设计稿时）
 
-| 项 | 设计稿 | 实现 | 状态 |
+<!-- 这张表来自 §五 的看图助手（≤10 行那张）；图片不进 owner 上下文。
+     不一致的项自己先修，修完重拍受影响的状态、再问一次。不拼并排图。 -->
+
+| 项 | 设计件 | 实现 | 状态 |
 |---|---|---|---|
 
-并排图：`<worktree>/.dsh-tmp/<slug>/evidence/compare.png`
+截图（各自一张，供审核者分别看）：
+- 设计件渲染：`<worktree>/.dsh-tmp/<slug>/evidence/design.png`
+- 实现：`<worktree>/.dsh-tmp/<slug>/evidence/after-<state>.png`
 
 ### 2.5 自审（T2/T3 七条；T1 只做 1/4/5）
 

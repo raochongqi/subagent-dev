@@ -8,7 +8,7 @@
 
 **为什么发生**：写的人认为自己在「优化」，而任务书和设计稿之间没有任何可核对的链接。每一版方案，在自己看来都是「更好地实现了设计意图」。
 
-**防法**：引用表（`references/contracts.md`）+ 设计锁（`references/visual-design.md`）+ 审核者 D1 并排看图（注意与项目规则里的 C8 区分，见 `references/roles/reviewer.md`）。三条缺一条，这个事故就会复发。
+**防法**：引用表（`references/contracts.md`）+ 设计锁（`references/visual-design.md`）+ 审核者 D1 分别看两张原图（注意与项目规则里的 C8 区分，见 `references/roles/reviewer.md`）。三条缺一条，这个事故就会复发。
 
 ## 2. 用文字描述代替看设计稿
 
