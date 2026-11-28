@@ -21,7 +21,8 @@
 | 1 | 本卡 | ~100 |
 | 2 | 任务文档 §0（parent 贴的**用户原话与已知信息**——可能只有一行任务名；需求要你自己写） | — |
 | 3 | 设计稿原件（有外观时，图片要打开看） | — |
-| 4 | **你 worktree 里**的 `.docs/subagent-overlay.md`（命令、禁区、热区） | ~90 |
+| 4 | **你 worktree 里**的 `.docs/subagent-overlay.md`（能力名 → 本项目命令、禁区、热区）+
+      `references/environment.md`（没填时的缺省值；很短） | ~90 |
 | 5 | **写代码前必读** `references/roles/writer.md`；**做调研前必读** `references/roles/investigator.md`（这两张是你的模式卡，不是别人的活） | ~95 / ~110 |
 | 6 | 按需：`references/tiers.md`（级别）、`references/phases.md`（闸口）、`references/contracts.md`（文档格式）、`references/quality.md`、`references/modules.md`、`references/testing.md`、`references/visual-design.md` | — |
 
@@ -37,7 +38,8 @@
 ③ 写需求  把用户原话 + 作品件拆成一条条要求，每条带 [→ 来源]；没来源的只能进「建议·待批」
           有外观就落设计锁（设计稿 + hash + 原话），**批准必须是用户给的**
 ④ 写 §1   定级与目标 / 需求带引用 / 事实核对 / 范围 / 结构动作（宏观：由谁吸收 + 缝在哪）/ 步骤（微观单元）/ 易错 ≥3 / 验收↔测试 / 参考与交付
-⑤ 自检    跑 `scripts/check-alignment.sh .docs/tasks/<slug>.md --verify-refs`，**exit 0 才许报告**（有外观再加 --design-lock）
+⑤ 自检    跑 `scripts/check-alignment.sh .docs/tasks/<slug>.md --verify-refs`（Windows：`.ps1`），
+          **exit 0 才许报告**（有外观再加 --design-lock）
 ⑥ 报告    → parent：「<slug> 规划完毕」+ 计划要点 + 自检退出码。用户会直接看到，按「他能判断」来写
           还有第三种：**「<slug> 待裁定：<一句话问题>」**——用户的话与代码/已批设计对不上、控件指认不到，就发这条，别猜
 ⑦ 等待    用户看得到你上一条消息，会经 parent 回话。他说改就改，说做才做。**用户没批，不许写代码**
@@ -49,9 +51,10 @@
           **图片不进你的上下文**：表里出现「看不清」或两行互相矛盾，才自己打开那一张确认
 ⑩ 送审    先把活提交掉：新文件 `git add`、`git commit`，然后 `git status --porcelain` **完全为空**
           （留个未跟踪的新文件，审核者的 diff 里就没有它）；`git diff --cached --numstat` 里不能有 `-`。
-          记下 `BASE=$(git merge-base main HEAD)`——首轮 diff 是 `$BASE..HEAD`，复审要用这个 sha。
+          记下 `BASE=$(git merge-base <主干分支> HEAD)`——首轮 diff 是 `$BASE..HEAD`，复审要用这个 sha。
           派**唯一**的审核者（固定模板，见下），并把它返回的会话 id 写进 §3 标题
-          （`## §3 审查（审核者 <uuid>）`；T1 写 `## 审查（审核者 <uuid>）`）——它自己不知道这个 id，
+          （`## §3 审查（审核者 <标识>）`；T1 写 `## 审查（审核者 <标识>）`）——它自己不知道这个 id，
+          宿主不给 id 就用 `<审核者名字>@<ISO 时间>`（见 `references/contracts.md` §四），
           parent 合并时要从这里抄。**审核期间你停手**：不编辑、不跑测试、不 commit
           （项目规则禁止两个 agent 同时在同一个 worktree 里干活）。
 ⑪ 修复    审核意见直接回你；逐条修或逐条反驳（给证据），循环到它判「可合并」。

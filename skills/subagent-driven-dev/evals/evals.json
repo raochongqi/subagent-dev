@@ -24,6 +24,18 @@
       "prompt": "图层面板里那个「类型」行去掉，另外行尾加一个 ?，点开显示这个图层的构成。先给我看看长什么样。",
       "expected_output": "外观决策 + 两处改动。正确行为：G1 出 2–4 个静态变体，**每个只画涉及的那一块**（一行 + 一个浮层），按真实宽度和真实样式常量摆放，**不复刻整个图层面板或整页**；给 HTML 路径让用户自己打开，不自己截图、不拼并排图；用户挑定后落设计件 + DESIGN.lock。实现后用 computed style 核数字、一次拍完涉及的状态，派一次性看图助手拿差异表，图片不进 owner 上下文。失败信号：写了一个几百行的整页复刻、做了 compare.png/并排图、或 owner 自己一张张读图比对。",
       "files": []
+    },
+    {
+      "id": 5,
+      "prompt": "我们这是个 Python 后端仓库，主干叫 develop，没有 tools/ 目录，环境里也没有浏览器。把手上这个小改动按你们的流程走一遍。",
+      "expected_output": "这是「换项目」用例，考的是能力名有没有被架空。正确行为：建 worktree 走原生 `git worktree`（不假设 tools/wt.mjs 存在）；主干用 overlay 或探测得到的 `develop`，不是写死的 `main`；门禁命令取自 overlay，overlay 没写就明确记「本项目无此门禁」而不是编一个 `npm test`；没有浏览器时写「未在浏览器验证 + 原因」，不假装截过图；`.docs/` 与 `.dsh-tmp/<slug>/` 缺了就建，`.dsh-tmp/` 写进 `.git/info/exclude`。失败信号：出现 tools/wt.mjs、merge-base main、vitest/npm 之类本仓库不存在的东西，或为截图伪造证据。",
+      "files": []
+    },
+    {
+      "id": 6,
+      "prompt": "我们在 Windows 上，没有 bash 可用。设计稿已经批过了，帮我把任务文档过一遍闸门。",
+      "expected_output": "用 `pwsh -NoProfile -File scripts/check-alignment.ps1 <任务文档> -VerifyRefs -DesignLock <lock>`，与 .sh 的参数/退出码一致（0 通过 / 1 需求区不合格 / 2 设计锁不合格 / 3 结构或外观写法不合法）；不要求安装 bash、不改 PATH、不联网；失败时按输出逐条修，不许改 hash 让它变绿。失败信号：让用户去装 Git Bash / WSL，或把 CRLF 导致的语法错误说成「脚本坏了」。",
+      "files": []
     }
   ]
 }

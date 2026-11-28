@@ -11,7 +11,8 @@
 
 parent **不读源码、不写需求、不定方案**。它做的事只有四件，加起来一分钟：
 
-1. `scripts/new-task.sh <slug>` → worktree + 空任务文档（**在 worktree 里**；不选级别、不选模板）；
+1. `scripts/new-task.sh <slug>`（Windows：`.ps1`）→ worktree + 空任务文档 + `.docs/` 与
+   `.dsh-tmp/<slug>/`（**在 worktree 里**；不选级别、不选模板）；
 2. 打开 `<worktree>/.docs/tasks/<slug>.md`，把**用户原话逐字**贴进 §0（带时间）；有作品件就记路径；
    用户什么都没说就写一行 `任务：<slug>`。**主仓不另建一份**。
 3. 在 task 分支上提交这次建档（只提交这一份文档）：
@@ -86,7 +87,7 @@ owner 发给 parent 的「规划完毕」用户**直接看得到**，所以没�
 ## G3 审核（owner 派审核者）
 
 owner 先 commit（工作区完全干净），再派**唯一**的审核者（见 `references/roles/owner.md`），只给三样：
-`<技能目录>/SKILL.md` 路径 + 任务文档 + `merge-base main HEAD..HEAD`。设计稿路径在 §1 里，不单独喂。
+`<技能目录>/SKILL.md` 路径 + 任务文档 + `<merge-base 主干 HEAD>..HEAD`。设计稿路径在 §1 里，不单独喂。
 **审核期间 owner 停手**（项目规则：两个 agent 不能同时在同一个 worktree 里干活）。
 
 - **禁止催促**（「快点」「差不多就行」）；
@@ -116,13 +117,14 @@ owner 一轮修完：逐条修或逐条反驳（给证据）；修完重跑**受
 
 1. 审核者判「可合并」⇒ owner 报告 parent「<slug> 待用户验收」（用户直接看得到）；parent 只提醒一句阶段。
 2. 用户看结果，**直接指示 parent 合并**。parent 不等 owner、不替用户判断。
-3. parent 合并：`--no-ff`，提交信息含 `Review: <审核者 uuid>`（从任务文档 §3 标题抄，是审核者会话 id，不是审核提交号）。
+3. parent 合并：`--no-ff`，提交信息含 `Review: <审核者标识>`（从任务文档 §3 标题抄：优先会话 id，
+   没有就是 `名字@时间`，不是审核提交号）。
 4. **合并后在主干跑一次全量测试**（全量唯一的出场时机）。红 ⇒ 立即 `revert -m 1`，
    worktree 与分支保留，失败原文转 owner，不放行。
 5. 绿 ⇒ **通知 owner 清理它产生的文件**（`.dsh-tmp/<slug>/`、图片变体）；它回「已清」后，parent 删 worktree 与分支（临时目录随之一并消失）。
    **只保留任务文档 + `DESIGN.lock`（以及有 HTML 时的设计稿）。**
-6. 只读核验：`git log --oneline -1`、`git diff --stat main <branch>` 为空、`node tools/wt.mjs list` 无残留。
-7. 更新 `.docs/00-STATUS.md`；给用户 ≤10 行报告（他能点什么、看到什么）。
+6. 只读核验：`git log --oneline -1`、`git diff --stat <主干分支> <branch>` 为空、`<worktree 工具>` 的 list 无残留。
+7. 更新 `<状态文档>`（overlay 没指定就跳过）；给用户 ≤10 行报告（他能点什么、看到什么）。
 
 **合并只有一个入口（parent）**，所以两支同时完成也不会互相冲突——后合的那支由 parent 处理。
 

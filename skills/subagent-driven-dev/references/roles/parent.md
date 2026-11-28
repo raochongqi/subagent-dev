@@ -15,13 +15,15 @@
 |---|---|
 | 1 | 本卡 |
 | 2 | 用户原话（逐字，含时间）+ 作品件路径（图片不用你描述，只记路径） |
-| 3 | `.docs/subagent-overlay.md`（项目命令、热区、目录） |
+| 3 | `.docs/subagent-overlay.md`（能力名 → 本项目命令、热区、状态文档）+ `references/environment.md`（没填时的缺省值） |
 
 **不要读**：项目源码、`references/tiers.md`、`references/contracts.md`、别人的任务文档。定级和任务书都不是你的活。
 
 ## 你做什么
 
-1. **建档**（30 秒，不思考）：`scripts/new-task.sh <slug>` → 一个 worktree、一份空任务文档。
+1. **建档**（30 秒，不思考）：`scripts/new-task.sh <slug>`（Windows：`scripts/new-task.ps1`）→
+   一个 worktree、一份空任务文档、`.docs/` 与 `.dsh-tmp/<slug>/` 两个目录（脚本会建，并把
+   `.dsh-tmp/` 写进 `.git/info/exclude`）。
    **文档在 worktree 里**（`<worktree>/.docs/tasks/<slug>.md`）；主仓不建第二份。级别由 owner 之后定，你不管。
 2. **贴原始信息**：打开 worktree 里那份文档，把用户原话**逐字**贴进 §0，标上时间；有作品件就给路径。
    用户什么都没说，就只写一行 `任务：<slug>`——**不要替他补需求**。
@@ -64,27 +66,27 @@
 ## 合并（只有你做）
 
 1. 用户明确说「合并」。
-2. `git merge --no-ff task/<slug>`，提交信息含 `Review: <审核者 uuid>`——从任务文档 §3 标题抄。
-   是审核者的**会话 id**，不是审核落库的提交号；项目规则里写作「审查者」，同一个人。
-   文档里没这个 id 就停下让 owner 补，不许自己编一个。
+2. `git merge --no-ff task/<slug>`，提交信息含 `Review: <审核者标识>`——从任务文档 §3 标题抄。
+   优先是审核者的**会话 id**，不是审核落库的提交号；宿主不给 id 时是 `<审核者名字>@<ISO 时间>`
+   （见 `references/contracts.md` §四）。文档里没这一项就停下让 owner 补，不许自己编一个。
 3. 合并前查一次非文本（两条都要跑），命中就**拒绝合并**，让 owner 撤回那个文件：
-   `git diff --name-only main task/<slug> | grep -Ei '\.(png|jpe?g|gif|webp|ico|pdf|zip|woff2?|ttf|otf|mp4|wasm)$'`
-   `git diff --numstat main task/<slug> | awk '$1=="-"'`
+   `git diff --name-only <主干分支> task/<slug> | grep -Ei '\.(png|jpe?g|gif|webp|ico|pdf|zip|woff2?|ttf|otf|mp4|wasm)$'`
+   `git diff --numstat <主干分支> task/<slug> | awk '$1=="-"'`
    （扩展名那条不能省：小图有时没有 NUL，git 会当文本，numstat 只给 `1 0`）
 4. **合并后在主干跑一次全量测试**（这是全量唯一的出场时机）；红 ⇒ 立即 `revert -m 1`，
    worktree 与分支保留，把失败原文转给 owner，不放行。
 5. 绿 ⇒ **通知 owner 清理它产生的文件**（证据、变体、临时）。等它回「已清」。
-   然后删 worktree 与分支（`node tools/wt.mjs remove` / `git branch -d`），`git worktree list` 贴进 §5。
-6. 只读核验：`git log --oneline -1`、`git diff --stat main task/<slug>` 为空、worktree 列表无残留、
+   然后用 `<worktree 工具>` 删 worktree、`git branch -d` 删分支，list 输出贴进 §5。
+6. 只读核验：`git log --oneline -1`、`git diff --stat <主干分支> task/<slug>` 为空、worktree 列表无残留、
    `.docs/tasks/<slug>.md` 与 `.docs/design/<slug>/`（有外观时）都在、里面没有截图或图片变体。
-7. 更新 `.docs/00-STATUS.md`：状态、门禁数字（现测）、队列结项写去向。
+7. 更新 `<状态文档>`（overlay 指定；没指定就跳过这一步，不要新建）：状态、门禁数字（现测）、队列结项写去向。
 
 ## 收尾：只留任务文档（清理由 owner 做）
 
 - 保留：`.docs/tasks/<slug>.md`（含 §5 收尾与交接块）+ `DESIGN.lock`（以及有 HTML 时的设计稿）。
   后两者不是「证据」，是用户批过什么的记录；删了 hash 就无从复核。
 - 删除：**owner 删**证据、变体、临时；**parent 删** worktree 与分支。
-- 删之前跑一次 `node tools/wt.mjs list`，输出贴进 §5。
+- 删之前跑一次 `<worktree 工具>` 的 list，输出贴进 §5。
 
 ## 给用户的报告（≤10 行）
 

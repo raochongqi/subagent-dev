@@ -162,15 +162,18 @@ exit <code>
 ### 2.7 收尾证据
 
 ```
-$ ps -eo pid,ppid,args | grep -E 'vitest|tsc|chrome'
-<输出：应只有 grep 自己>
+# POSIX
+$ ps -eo pid,ppid,args | grep -E '<测试/构建/浏览器进程名>'
+# PowerShell
+$ Get-CimInstance Win32_Process | Where-Object CommandLine -match '<同上>'
+<输出：应只有这条命令自己>
 ```
 
 ---
 
 ## §3 审查意见
 
-<!-- owner 写标题：`## §3 审查意见（审核者 <uuid>）`（T1 写 `## 审查（审核者 <uuid>）`）——
+<!-- owner 写标题：`## §3 审查意见（审核者 <标识>）`（T1 写 `## 审查（审核者 <标识>）`）——
      合并提交的 `Review:` 从这里抄，是审核者的会话 id，不是审核提交号。
      审核者写下面各轮，逐条编号，四要素：位置 / repro / 期望 / 实际（+影响）。 -->
 
@@ -199,7 +202,7 @@ F1(P0) <file:line> | repro: <命令/测试> | 期望: <…> | 实际: <…> | �
 
 - 闸口记录：<G1 通过 … G3 第 n 轮可合并>
 - 裁定：<偏离申报 / 越界 / 无>
-- 合并：`<commit>`，`Review: <审核者 uuid，从 §3 标题抄>`
+- 合并：`<commit>`，`Review: <审核者标识，从 §3 标题抄：优先会话 id，否则 名字@时间>`
 - 合并后门禁：<绿 / 红 + 处置>
 - 清理：<worktree / 分支 已删，附 list 输出>
 - 遗留：<进队列的编号 + 去向>

@@ -48,6 +48,19 @@ bump() { [ "$1" -gt "$FAIL" ] && FAIL="$1" || true; }
 fail2() { echo "✗ $*"; bump 2; }
 fail3() { echo "✗ $*"; bump 3; }
 
+# sha256：GNU 的 sha256sum、macOS/BSD 的 shasum、只有 openssl 的环境都要能跑
+sha256_of() {
+  if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1" | cut -d' ' -f1
+  elif command -v shasum >/dev/null 2>&1; then shasum -a 256 "$1" | cut -d' ' -f1
+  elif command -v openssl >/dev/null 2>&1; then openssl dgst -sha256 "$1" | sed 's/.*=[[:space:]]*//'
+  else echo "✗ 找不到 sha256 工具（sha256sum / shasum / openssl 都没有）" >&2; exit 3
+  fi
+}
+
+# 引用校验认哪些扩展名：内置一张大表，可用 REF_EXTS 环境变量或 overlay 的 ref_exts: 覆盖
+DEFAULT_REF_EXTS="ts tsx js jsx mjs cjs md markdown json py rs go java kt kts cs c h cpp hpp cc rb php swift m mm scss css html htm vue svelte astro yml yaml toml ini sh ps1 ps sql tex ex exs lua dart zig"
+REF_EXTS="${REF_EXTS:-}"
+
 # 路径解析：绝对路径 > 任务书所在树的根 > 主仓根 > 给它的 base 目录。
 # 任务书里写的是「仓库根相对」路径（.docs/design/...），脚本却曾经在 lock 旁边再拼一次，
 # 结果是 .docs/design/<slug>/.docs/design/<slug>/mock.html —— 按规范布局永远红。
@@ -106,8 +119,9 @@ lock_field() {  # $1=block  $2=key
 # 1) 需求区
 # ---------------------------------------------------------------
 # 标题必须基本精确：允许编号与括号后缀，不允许「背景与要求来源」这种夹带。
-mapfile -t secs < <(awk '
-  /^##(#(#)?)?[[:space:]]/ {   # 2–4 级；不用 {2,4}，本机 mawk 对区间匹配行为不对
+secs=()
+while IFS= read -r _sec; do secs+=("$_sec"); done < <(awk '
+  /^##(#(#)?)?[[:space:]]/ {   # 2–4 级；不用 {2,4}——区间写法在部分 awk 上行为不一致
     t=$0
     sub(/^#+[[:space:]]*/, "", t)
     sub(/^[0-9]+(\.[0-9]+)*[.)]?[[:space:]]*/, "", t)
@@ -213,7 +227,7 @@ case "$APPEARANCE" in
         *) APPEARANCE=yes ;;
       esac ;;
   批准件*) echo "✗ 「外观：批准件 …」不是合法写法：写「外观：有 <设计稿路径>」"
-           echo "  （只认 无 / 待批 / 有 <路径> 三种；项目历史里出现过「批准件」，别照抄）"
+           echo "  （只认 无 / 待批 / 有 <路径> 三种；变体写法一律拒绝）"
            bump 3; APPEARANCE=none ;;
   *)  echo "✗ 外观声明只认三种写法：「外观：无」「外观：待批」「外观：有 <路径>」，读到的是：$APPEARANCE"
       bump 3; APPEARANCE=none ;;
@@ -337,7 +351,7 @@ if [ "$need_lock" -eq 1 ]; then
   elif [ ! -f "$target" ]; then
     fail2 "设计稿文件不存在：$target"
   else
-    actual=$(sha256sum "$target" | cut -d' ' -f1 | tr 'A-F' 'a-f')
+    actual=$(sha256_of "$target" | cut -d' ' -f1 | tr 'A-F' 'a-f')
     if [ "$actual" != "$brief_sha" ]; then
       fail2 "设计稿已变：记 ${brief_sha:0:12}… / 实 ${actual:0:12}…（唯一处理：回 🔒 请用户重新批准，§5 记「重批」；改 hash 让它变绿 = P0）"
     elif [ "$QUIET" -eq 0 ] && [ "$FAIL" -eq "$fail_before" ] && [ "${LOCK_MISSING:-0}" -eq 0 ]; then
@@ -356,6 +370,25 @@ fi
 # ---------------------------------------------------------------
 if [ "$VERIFY_REFS" -eq 1 ]; then
   bad=0
+  # 扩展名白名单：overlay 优先，其次环境变量，最后内置大表
+  if [ -z "${REF_EXTS:-}" ]; then
+    for _ov in "${REPO_ROOT:-}/.docs/subagent-overlay.md" "${MAIN_ROOT:-}/.docs/subagent-overlay.md"; do
+      [ -n "$_ov" ] || continue
+      [ -f "$_ov" ] || continue
+      _line=$(grep -m1 -E '^[[:space:]]*ref_exts[[:space:]]*[:：]' "$_ov" 2>/dev/null || true)
+      [ -n "$_line" ] || continue
+      REF_EXTS=$(printf '%s' "$_line" | sed -E 's/^[^:：]*[:：][[:space:]]*//' | tr ',' ' ')
+      break
+    done
+  fi
+  [ -n "${REF_EXTS:-}" ] || REF_EXTS="$DEFAULT_REF_EXTS"
+  _ext_re=""
+  for _e in $REF_EXTS; do
+    case "$_e" in .*) _e=${_e#.} ;; esac
+    [ -n "$_ext_re" ] && _ext_re="$_ext_re|"
+    _ext_re="$_ext_re$_e"
+  done
+
   while IFS= read -r ref; do
     [ -n "$ref" ] || continue
     f="${ref%:*}"; ln="${ref##*:}"
@@ -366,16 +399,20 @@ if [ "$VERIFY_REFS" -eq 1 ]; then
       echo "✗ 行号越界：$ref（该文件 $n 行）"; bad=$((bad+1))
     fi
   done <<REFS
-$(grep -oE '[A-Za-z0-9_./-]+\.(ts|tsx|js|jsx|mjs|md|json):[0-9]+' "$BRIEF" | sort -u || true)
+$(grep -oE "[A-Za-z0-9_./-]+\.($_ext_re):[0-9]+" "$BRIEF" | sort -u || true)
 REFS
 
+  # 只取正文里的 § 引用：文档自己的小节标题（## §1 任务书与规划）不是对设计稿的引用
+  DESIGN_MD=""
+  case "${DESIGN:-}" in
+    *.md|*.markdown) DESIGN_MD=$(resolve_path "$DESIGN" "$(dirname "$BRIEF")") ;;
+  esac
   while IFS= read -r sec; do
     [ -n "$sec" ] || continue
-    case "${DESIGN:-}" in
-      *.md|*.markdown) grep -Eq "^#+[[:space:]]*${sec}([^0-9.]|$)" "$DESIGN" || { echo "✗ 设计稿里没有第 ${sec} 节"; bad=$((bad+1)); } ;;
-    esac
+    [ -n "$DESIGN_MD" ] || continue
+    grep -Eq "^#+[[:space:]]*${sec}([^0-9.]|$)" "$DESIGN_MD" || { echo "✗ 设计稿里没有第 ${sec} 节"; bad=$((bad+1)); }
   done <<SECS
-$(grep -oE '§[0-9]+(\.[0-9]+)*' "$BRIEF" | tr -d '§' | sort -u || true)
+$(grep -vE '^[[:space:]]*#' "$BRIEF" | grep -oE '§[0-9]+(\.[0-9]+)*' | tr -d '§' | sort -u || true)
 SECS
 
   [ "$bad" -eq 0 ] && [ "$QUIET" -eq 0 ] && echo "✓ 引用目标都存在"

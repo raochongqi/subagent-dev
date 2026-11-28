@@ -15,7 +15,7 @@
 │   └── DESIGN.lock           # 路径 + sha256 + 视口 + 批准原话（文本，进 git）
 └── investigations/<slug>.md  # 调查结论（I0，文本，进 git）
 
-<worktree>/.dsh-tmp/<slug>/   # 过程产物（.gitignore 已忽略，随 worktree 一起消失）
+<worktree>/.dsh-tmp/<slug>/   # 过程产物（已写进 .git/info/exclude，随 worktree 一起消失）
 ├── evidence/design.png       # 设计件渲染图（由 HTML 渲染出来的那一张）
 ├── evidence/after-*.png      # 实现截图，一个状态一张
 └── *.log, *.mjs              # 实验、日志、临时脚本
@@ -25,7 +25,7 @@
 
 **为什么过程产物不进 `.docs`**：`.docs` 是「任务结束后还要看的东西」的存放处，不是工作台。
 截图、日志只在审核那几小时有用，合并后就没人看——放 `.dsh-tmp` 里，随 worktree 删除，不需要谁记得清。
-（项目 `.gitignore` 里那条 `.docs/evidence/` 是旧约定，新任务不再写那里。）
+（历史上项目可能有过 `.docs/evidence/` 之类的约定；新任务不再写那里，`证据随 worktree 走`。）
 
 `<slug>` 同时是分支名 `task/<slug>` 与 worktree 目录名。三者必须一致，否则 `git worktree list` 的输出会变成谜语。
 
@@ -114,7 +114,7 @@ viewport: 1440x900                        # 比对截图时的视口
 - 写「有 …」= `有` 后面**只写路径**：必须是真实存在的文件，且与锁块 `design:` 指向同一份。
   路径不存在 / 后面拖了说明 → exit 3；两处指向不同文件 → exit 2；没有锁块 → exit 2；缺这一行 → exit 3。
 - **只认这三种写法**。`外观：批准件 …`、`外观：有`（不带路径）都是不合法的，闸门按 exit 3 拒绝。
-  项目历史里出现过「批准件」，那是一次漏网，别照抄。
+  变体写法（「批准件」「已批」「有：」）一律拒绝——闸门只能判断它看得见的形式。
 - 为什么单列一行：闸门只能机械判断它看得见的东西。只检查「有锁块就比锁块」的话，删掉锁块就是一条合法的绕过路径。
 
 `approved_quote` 是用户原话（或消息 id）。**不得代填**——没有它就不算批准。
@@ -167,15 +167,18 @@ viewport: 1440x900                        # 比对截图时的视口
 ## 四、审查意见
 
 ```
-F1(P0) apps/web/src/app/shell/LeftDock.tsx:412 | repro: test/dock-width.test.ts | 期望: 设计稿 §3.2 的 240px | 实际: 288px | 影响: 用户看到侧栏比设计稿宽 20%，窄屏下挤压地图
+F1(P0) src/shell/Sidebar.tsx:412 | repro: test/sidebar-width.test.ts | 期望: 设计稿 §3.2 的 240px | 实际: 288px | 影响: 用户看到侧栏比设计稿宽 20%，窄屏下挤压主内容
 ```
 
 四要素缺一不可：位置、重现方式、期望、实际（+ 影响）。缺 repro 的意见，owner 可以要求补证据。
 
 ### 审核者 id 与 `Review:`
 
-`Review:` 后面写的是**审核者的会话 id**（uuid，例如 `5675ffed-4055-4b4c-827b-4fcbf2803097`），
+`Review:` 后面写的是**审核者的标识**：优先是它的会话 id（uuid，例如 `5675ffed-4055-4b4c-827b-4fcbf2803097`），
 不是审核结果落库的提交号，也不是 owner 的名字。
+
+宿主不提供会话 id 时，用 `<审核者名字>@<ISO 时间>`（例如 `reviewer-1@2026-11-28T18:20+08:00`）顶替；
+**两种写法都必须在 §3 标题里写全，且全程一致**——它的作用是可追溯，不是格式好看。
 
 owner 在派出审核者时就把它返回的 id 记下来，写在 §3 标题里（T1 写在 `## 审查` 标题里）：
 
@@ -199,21 +202,21 @@ parent 合并时从任务文档抄这个 id 进合并提交的 `Review:`，不�
 
 ## 六、别把过程产物当结论
 
-项目规则禁止把文本之外的文件提交进 git（`*.png` / `*.jpg` / `*.docx` 已在 `.gitignore` 里全局忽略）。
+仓库通常禁止（或以 lint 拦截）把文本之外的文件提交进 git。技能的做法是让过程产物**根本不在版本控制的视野里**：
+`.dsh-tmp/` 写进 `.git/info/exclude`（建档脚本会做），所以「不提交」和「不清理」是同一个动作。
 
 - **截图、图片变体、日志**：放 `<worktree>/.dsh-tmp/<slug>/`。这个目录被 `.gitignore` 忽略、随 worktree 删除，
   「不提交」和「不清理」是同一个动作。
 - **不拼图**：设计件与实现截图分别存放、分别打开。并排图、对比页、拖拽对比条不产生新信息，只是多一道手工活。
-- **设计稿做成文本**（HTML/CSS/MD）：能进 git、能 diff、能重新渲染。本项目 `.docs/design/85-label-styles`、
-  `88-annotations` 都是这样，所以根本不存在「要留一张图」的问题。
+- **设计稿做成文本**（HTML/CSS/MD）：能进 git、能 diff、能重新渲染，所以根本不存在「要留一张图」的问题。
 - 如果手上只有一张图（别人给的设计稿截图）：先问用户能不能换成文本样张，别自己决定留图——
-  **本项目不存图片副本**，多留一份就是多一份会和代码不一致的东西。
+  **不存图片副本**，多留一份就是多一份会和代码不一致的东西。
 
 提交前自检：`git diff --cached --numstat | awk '$1=="-"'` 应为空（真二进制的标记），
 `git diff --cached --name-only | grep -Ei '\.(png|jpe?g|gif|webp|ico|pdf|zip|woff2?|ttf|otf|mp4|wasm)$'` 应为空。
 只查 numstat 会漏——内容里没有 NUL 的小图，git 当它是文本，numstat 显示 `1 0`。
 
-parent 合并前再查一次：`git diff --name-only main task/<slug> | grep -Ei '\.(png|jpe?g|gif|webp|ico|pdf|zip|woff2?|ttf|otf|mp4|wasm)$'`，有输出就**拒绝合并**。
+parent 合并前再查一次：`git diff --name-only <主干分支> task/<slug> | grep -Ei '\.(png|jpe?g|gif|webp|ico|pdf|zip|woff2?|ttf|otf|mp4|wasm)$'`，有输出就**拒绝合并**。
 
 ## 七、留存：任务结束后只留任务文档与设计稿
 
@@ -221,7 +224,7 @@ parent 合并前再查一次：`git diff --name-only main task/<slug> | grep -Ei
 |---|---|
 | `.docs/tasks/<slug>.md` | 不删 |
 | `.docs/design/<slug>/`（设计稿 + `DESIGN.lock`，都是文本，随分支合并） | 不删 |
-| worktree（含其中的 `.dsh-tmp/<slug>/`：截图、日志、临时脚本） | **parent**：`node tools/wt.mjs remove` + `git branch -d`，临时产物随之一并消失 |
+| worktree（含其中的 `.dsh-tmp/<slug>/`：截图、日志、临时脚本） | **parent**：`<worktree 工具>` 的 remove + `git branch -d`，临时产物随之一并消失 |
 
 因为过程产物全在 worktree 里，**owner 没有「清理主仓」这个动作**——它压根不往主仓写。
-删之前跑一次 `node tools/wt.mjs list`，输出贴进 §5。
+删之前跑一次 `<worktree 工具>` 的 list，输出贴进 §5。

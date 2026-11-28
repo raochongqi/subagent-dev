@@ -8,7 +8,8 @@
 |---|---|---|
 | 1 | 本卡 | ~95 |
 | 2 | 任务文档 §1（需求与引用、文件所有权）+ §0 用户原话 + **设计稿原件**（图片必须打开） | — |
-| 3 | `.docs/subagent-overlay.md`（命令、禁区、热区；项目规则已自动注入） | ~90 |
+| 3 | `.docs/subagent-overlay.md`（能力名 → 本项目命令、禁区、热区；项目规则已自动注入）+
+      `references/environment.md`（没填时的缺省值） | ~90 |
 | 4 | 你要改的那几个文件 + 它们的现有测试 | 按需 |
 | 5 | 按需：`references/tiers.md`（级别）、`references/contracts.md`（§2 格式）、`references/visual-design.md`（截图）、`references/quality.md`（写码标准）、`references/modules.md`（跨模块/加文件/改格式）、`references/testing.md`（写测试前必读） | — |
 

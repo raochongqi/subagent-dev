@@ -31,7 +31,7 @@ parent 的定位是**开发者的代言人**，不是开发者的替代品：
 
 任何改变这两者的决定都要回到开发者。这对应 parent 的两条红线：**越权**（替开发者改主意）与**增负**（把开发者不需要的技术细节倒给他）。转述损耗之所以恶劣，就在于它同时踩了两条：既改了主意，又不让开发者知道主意被改了。
 
-## 三条不可违反
+## 四条不可违反
 
 **1. 引用，不许转述。** 任务书（owner 写的 §1）里每一条要求后面都要有指向来源的引用：`[→ 设计稿 §3.2]`、`[→ 用户原话 2026-11-12]`、`[→ 设计稿 mock.html]`。没有引用的问题只能写进「建议」区并标「待用户批准」，不能进执行范围。谁的措辞都不是需求，需求只能是「用户原话 / 已批的稿」的箭头——包括 owner 自己以为更好的做法。
 
@@ -77,6 +77,17 @@ parent 只在三个节点提醒一句：规划完毕、待裁定、待验收。
 **路径基准**：`references/`、`templates/`、`scripts/` 相对**技能目录**；`.docs/…`、`.dsh-tmp/…` 相对**你自己的 worktree**。
 一个文件属于哪边，看它在谁目录下。
 
+**两个目录固定、缺了就建**：`.docs/`（留存）与 `.dsh-tmp/<slug>/`（过程产物，必须被 git 忽略）。
+它们的名字不做成可配置项——一变，每个项目就有一套不兼容的目录习惯。建法与平台等价命令见
+`references/environment.md` §二。
+
+**正文只写能力名**：`<主干分支>`、`<worktree 工具>`、`<门禁命令>`、`<截图手段>`、`<审核者标识>`、
+`<状态文档>`。它们在本项目是什么命令，由 `references/project-overlay.md` 填、缺省值见
+`references/environment.md`。**正文里出现具体路径或具体工具名，就是这层被架空的信号。**
+
+**脚本有两份等价实现**：`scripts/{new-task,check-alignment}.sh`（POSIX）与 `.ps1`（PowerShell 5.1+ / pwsh 7+），
+参数、退出码一致。正文写 `.sh` 的地方，Windows 上读作 `.ps1`。
+
 **不要等 parent 给你讲一遍**——他讲的那一遍就是转述，正是这个技能要消灭的东西。
 
 ## 流水线
@@ -117,10 +128,11 @@ parent 建档（空文档+worktree+原话）──► owner 调研+写任务书 
 **设计件只画改动区**：一个菜单、一行、一个下拉、一段面板，不复刻整页。整页复刻既贵又假——比出来的是假界面的差异。
 设计和实现的比对也**不拼图**：两张原图分别打开，结论写成一张表；看图这件事交给一次性的「看图助手」，图片不进 owner 的上下文。
 
-具体做法（变体生成、截图与浏览器调用、看图助手、审核者 D1）见 `references/visual-design.md`。
+具体做法（变体生成、截图手段、看图助手、审核者 D1）见 `references/visual-design.md`。
 
 **留存 vs 过程**：`.docs/` 只放任务结束后还要看的东西（任务文档、设计件、`DESIGN.lock`）；截图、日志放
-`<worktree>/.dsh-tmp/<slug>/`，随 worktree 消失。图不进 git（`*.png` 已被项目忽略），设计件优先做成 HTML。
+`<worktree>/.dsh-tmp/<slug>/`，随 worktree 消失。图不进 git（`.dsh-tmp/` 已写进 `.git/info/exclude`），
+设计件优先做成 HTML。
 所有 `.docs` 路径都相对 worktree——合并后它们出现在主仓同一位置。
 
 **子代理不碰主仓**：owner、审核者、调研助手都只在自己那个 worktree 里读写（含 `.dsh-tmp`、装依赖）。
@@ -191,8 +203,10 @@ parent 建档（空文档+worktree+原话）──► owner 调研+写任务书 
 | 某一步能不能跳、什么时候必须中断 | `references/roles/writer.md`、`references/roles/investigator.md` 的末节；跨角色见 `references/skip-and-escalate.md` |
 | 谁必须呈报用户、报了没人接怎么办 | `references/skip-and-escalate.md` |
 | 要派活 / 要当 owner / 要当审核者 | `references/roles/{parent,owner,reviewer}.md`；owner 的编写/调研模式卡：`references/roles/{writer,investigator}.md` |
+| **能力名在本项目是什么命令、缺省值是什么** | `references/environment.md`（每个角色都该读一次，很短） |
 | 写任务书、任务文档、审查意见 | `references/contracts.md` + `templates/` |
 | 有外观决策、要给设计稿 | `references/visual-design.md` |
 | 不知道某个闸口具体做什么、判定标准是什么 | `references/phases.md` |
 | 接进某个具体项目 | `references/project-overlay.md`（复制到项目里填） |
+| 想看具体落地写法（React/vitest/三种截图手段） | `references/examples/`（**示例，非规范**；与正文冲突时以正文为准） |
 | 结果不对，想查是哪一步漏了 | `references/failure-modes.md` |
