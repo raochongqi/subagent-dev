@@ -51,7 +51,7 @@ parent 的定位是**开发者的代言人**，不是开发者的替代品：
 | **用户** | 人 | 看 owner 的消息、批设计、给指示、决定合并、终止任务 | — |
 | **parent** | 当前主代理 | 建档（worktree 里的空文档）、派 owner、在三个节点提醒用户、合并、收尾。**不读源码、不写需求** | `references/roles/parent.md` |
 | **owner** | 子代理，**可复用**，用户可直接对话 | 调研 → 规划 → 等用户批准 → 编写 → 派审核 → 修 | `references/roles/owner.md` |
-| **审核者** | owner 派的子代理，**一个任务一个、跨轮复用** | 代码只读、对抗式找错、把结论写进任务文档 | `references/roles/reviewer.md` |
+| **审核者** | owner 派的子代理，**一个任务一个、跨轮复用** | 代码只读、对抗式找错、把结论写进任务文档**并用 <消息工具> 发回 owner** | `references/roles/reviewer.md` |
 
 owner 在做调研时读 `references/roles/investigator.md`，在写代码时读 `references/roles/writer.md`——
 它们是 owner 的两个模式，不是两个独立角色。
@@ -81,8 +81,8 @@ parent 只在三个节点提醒一句：规划完毕、待裁定、待验收。
 它们的名字不做成可配置项——一变，每个项目就有一套不兼容的目录习惯。建法与平台等价命令见
 `references/environment.md` §二。
 
-**正文只写能力名**：`<主干分支>`、`<worktree 工具>`、`<门禁命令>`、`<截图手段>`、`<审核者标识>`、
-`<状态文档>`。它们在本项目是什么命令，由 `references/project-overlay.md` 填、缺省值见
+**正文只写能力名**：`<主干分支>`、`<worktree 工具>`、`<门禁命令>`、`<截图手段>`、`<消息工具>`、
+`<审核者标识>`、`<状态文档>`。它们在本项目是什么命令，由 `references/project-overlay.md` 填、缺省值见
 `references/environment.md`。**正文里出现具体路径或具体工具名，就是这层被架空的信号。**
 
 **脚本有两份等价实现**：`scripts/{new-task,check-alignment}.sh`（POSIX）与 `.ps1`（PowerShell 5.1+ / pwsh 7+），

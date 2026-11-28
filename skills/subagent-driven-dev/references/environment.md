@@ -21,6 +21,7 @@ overlay 没写，用本页的缺省值。**缺省值也不成立时，写「本�
 | **<worktree 工具>** | 建 / 列 / 删 worktree 与分支 | `worktree_create_sh:` / `worktree_create_ps1:`（分平台）/ `worktree_create:`（共用）/ `worktree_list:` / `worktree_remove:` | 全是原生 git：`git worktree add -b task/<slug> <目录> <base>`、`git worktree list --porcelain`、`git worktree remove <目录>` + `git branch -d` |
 | **<门禁命令>** | 单测、类型、层依赖、其它 | `gate_test:` `gate_types:` `gate_layers:` `gate_extra:` | **无**。项目没定义就在任务书里写「本项目无此门禁」，不许假装跑过 |
 | **<截图手段>** | 一次调用拍完多状态、落盘只回路径 | `screenshot:` | 宿主有浏览器工具就用它；没有就走「文字规格 + 未在浏览器验证」这条合法退路（见 `visual-design.md` §八） |
+| **<消息工具>** | 审核者把判定发回 owner、修复轮两边互相唤醒 | 不用配（宿主能力） | 宿主自带的子代理发消息能力（如 `send_message`）；没有就退回「最终回答本身就是那段摘要」，不许自己编一个命令 |
 | **<审核者标识>** | 合并提交的 `Review:` | 不用配 | 审核者的会话 id；宿主不给 id 就用 `<审核者名字>@<ISO 时间>`，并在 §3 标题里写全 |
 | **<状态文档>** | G5 收尾更新一条状态 | `status_doc:` | 无。写「本项目无状态文档」，不要新建一个只有一处引用的文件 |
 | **<引用扩展名白名单>** | `check-alignment --verify-refs` 认哪些 `file:line` | `ref_exts:` | 见 §三 |
