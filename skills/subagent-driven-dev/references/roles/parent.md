@@ -22,7 +22,8 @@
 ## 你做什么
 
 1. **建档**（30 秒，不思考）：`scripts/new-task.sh <slug>`（Windows：`scripts/new-task.ps1`）→
-   一个 worktree、一份空任务文档、`.docs/` 与 `.dsh-tmp/<slug>/` 两个目录（脚本会建，并把
+   一个 worktree（固定在 `<仓库父目录>/<仓库名>_wt/<slug>`，不在仓库内部）、一份空任务文档、
+   `.docs/` 与 `.dsh-tmp/<slug>/` 两个目录（脚本会建，并把
    `.dsh-tmp/` 写进 `.git/info/exclude`）。
    **文档在 worktree 里**（`<worktree>/.docs/tasks/<slug>.md`）；主仓不建第二份。级别由 owner 之后定，你不管。
 2. **贴原始信息**：打开 worktree 里那份文档，把用户原话**逐字**贴进 §0，标上时间；有作品件就给路径。

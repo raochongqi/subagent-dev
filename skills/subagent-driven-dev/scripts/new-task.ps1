@@ -16,7 +16,8 @@
     任务文档    <worktree>/.docs/tasks/<slug>.md
     设计稿      .docs/design/<slug>/（批准后写 DESIGN.lock）
     过程产物    <worktree>/.dsh-tmp/<slug>/（固定名，写进 .git/info/exclude）
-    worktree    默认 <仓库的兄弟目录>/wt/<slug>，可用 WORKTREE_BASE 覆盖；
+    worktree    固定 <仓库父目录>/<仓库名>_wt/<slug>（例：/x/app → /x/app_wt/<slug>），
+                可用 WORKTREE_BASE 覆盖；覆盖了要在 §0 或 §5 记一行原因；
                 项目自带封装工具就写在 overlay 的 worktree_create_ps1: 里
 #>
 
@@ -33,7 +34,8 @@ function Show-Usage {
   任务文档    <worktree>/.docs/tasks/<slug>.md（§0 = parent 贴的用户原话；§1 = owner 写的任务书）
   设计稿      .docs/design/<slug>/（批准后写 DESIGN.lock）
   过程产物    <worktree>/.dsh-tmp/<slug>/（固定名；脚本会写进 .git/info/exclude）
-  worktree    默认 <仓库的兄弟目录>/wt/<slug>；overlay 的 worktree_create_ps1: 优先
+  worktree    <仓库父目录>/<仓库名>_wt/<slug>（例：/x/app → /x/app_wt/<slug>）；
+              overlay 的 worktree_create_ps1: / worktree_create: 优先；WORKTREE_BASE 可覆盖
   -Overlay    指定 overlay 文件（默认 <仓库根>/.docs/subagent-overlay.md，缺了就建）
 
 需要把主仓的大目录（数据/fixture）带进 worktree 时：写进 overlay 的 worktree_create_ps1:，
@@ -85,7 +87,9 @@ if ($LASTEXITCODE -ne 0) { Fail2 "base 不存在：$BASE" }
 
 $SKILL_DIR = Split-Path -Parent $PSScriptRoot
 $TEMPLATE = Join-Path $SKILL_DIR 'templates/task-doc.md'
-$wtBaseDefault = Join-Path (Split-Path -Parent $ROOT) 'wt'
+# 固定布局：<仓库父目录>/<仓库名>_wt/<slug>。不共用 wt/（会撞车），不建在仓库内（会被 tsc/eslint 扫进去）
+$repoName = Split-Path -Leaf $ROOT
+$wtBaseDefault = Join-Path (Split-Path -Parent $ROOT) ($repoName + '_wt')
 $WORKTREE_BASE = [string]$env:WORKTREE_BASE
 if ($WORKTREE_BASE -eq '') { $WORKTREE_BASE = $wtBaseDefault }
 $WT_PATH = Join-Path $WORKTREE_BASE $SLUG

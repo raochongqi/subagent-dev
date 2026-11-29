@@ -12,7 +12,8 @@
 #   任务文档    <worktree>/.docs/tasks/<slug>.md（§0 = parent 贴的用户原话；§1 = owner 写的任务书；主仓不另写）
 #   设计稿      .docs/design/<slug>/（批准后写 DESIGN.lock）
 #   过程产物    <worktree>/.dsh-tmp/<slug>/（截图/日志/图片变体；**固定名**，写进 .git/info/exclude）
-#   worktree    默认 <repo 的兄弟目录>/wt/<slug>，可用 WORKTREE_BASE 覆盖；
+#   worktree    固定 <仓库父目录>/<仓库名>_wt/<slug>（例：/x/app → /x/app_wt/<slug>），
+#               可用 WORKTREE_BASE 覆盖；覆盖了要在 §0 或 §5 记一行原因；
 #               项目自带封装工具就写在 overlay 的 worktree_create: 里
 #
 # Windows 用户跑 new-task.ps1，参数与输出含义相同。
@@ -28,7 +29,8 @@ usage() {
   任务文档    <worktree>/.docs/tasks/<slug>.md（§0 = parent 贴的用户原话；§1 = owner 写的任务书）
   设计稿      .docs/design/<slug>/（批准后写 DESIGN.lock）
   过程产物    <worktree>/.dsh-tmp/<slug>/（固定名；脚本会写进 .git/info/exclude）
-  worktree    默认 <仓库的兄弟目录>/wt/<slug>；overlay 的 worktree_create: 优先
+  worktree    <仓库父目录>/<仓库名>_wt/<slug>（例：/x/app → /x/app_wt/<slug>）；
+            overlay 的 worktree_create_sh: / worktree_create: 优先；WORKTREE_BASE 可覆盖
   --overlay   指定 overlay 文件（默认 <仓库根>/.docs/subagent-overlay.md，缺了就建）
 
 需要把主仓的大目录（数据/fixture）带进 worktree 时：写进 overlay 的 worktree_create:，
@@ -63,7 +65,9 @@ git rev-parse --verify --quiet "$BASE^{commit}" >/dev/null || {
 
 SKILL_DIR=$(cd "$(dirname "$0")/.." && pwd)
 TEMPLATE="$SKILL_DIR/templates/task-doc.md"
-WORKTREE_BASE="${WORKTREE_BASE:-$(dirname "$ROOT")/wt}"
+REPO_NAME=$(basename "$ROOT")
+# 固定布局：<仓库父目录>/<仓库名>_wt/<slug>。不共用 wt/（会撞车），不建在仓库内（会被 tsc/eslint 扫进去）
+WORKTREE_BASE="${WORKTREE_BASE:-$(dirname "$ROOT")/${REPO_NAME}_wt}"
 WT_PATH="$WORKTREE_BASE/$SLUG"
 BRANCH="task/$SLUG"
 
@@ -130,8 +134,10 @@ mkdir -p "$WT_PATH/.dsh-tmp/$SLUG/evidence" "$WT_PATH/.dsh-tmp/$SLUG/variants"
 echo "✓ 目录：.docs/{tasks,design/$SLUG,investigations}、.dsh-tmp/$SLUG/{evidence,variants}"
 
 GIT_COMMON=$(git -C "$WT_PATH" rev-parse --git-common-dir 2>/dev/null || echo ".git")
+# git 可能返回 /abs、F:/abs 或相对路径；只有相对路径才拼到 worktree 上
 case "$GIT_COMMON" in
   /*) : ;;
+  [A-Za-z]:/*) : ;;
   *) GIT_COMMON="$WT_PATH/$GIT_COMMON" ;;
 esac
 EXCLUDE="$GIT_COMMON/info/exclude"

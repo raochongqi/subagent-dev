@@ -11,7 +11,8 @@
 
 parent **不读源码、不写需求、不定方案**。它做的事只有四件，加起来一分钟：
 
-1. `scripts/new-task.sh <slug>`（Windows：`.ps1`）→ worktree + 空任务文档 + `.docs/` 与
+1. `scripts/new-task.sh <slug>`（Windows：`.ps1`）→ worktree（固定 `<仓库父目录>/<仓库名>_wt/<slug>`，
+   在仓库外）+ 空任务文档 + `.docs/` 与
    `.dsh-tmp/<slug>/`（**在 worktree 里**；不选级别、不选模板）；
 2. 打开 `<worktree>/.docs/tasks/<slug>.md`，把**用户原话逐字**贴进 §0（带时间）；有作品件就记路径；
    用户什么都没说就写一行 `任务：<slug>`。**主仓不另建一份**。

@@ -18,7 +18,7 @@ overlay 没写，用本页的缺省值。**缺省值也不成立时，写「本�
 | 能力名 | 正文里用它做什么 | overlay 字段 | 缺省（overlay 没写时） |
 |---|---|---|---|
 | **<主干分支>** | 合并目标、`merge-base`、合并前非文本检查 | `trunk:` | 依次探测：`git symbolic-ref --short refs/remotes/origin/HEAD` → `main` → `master` → 当前分支；探不到就问用户 |
-| **<worktree 工具>** | 建 / 列 / 删 worktree 与分支 | `worktree_create_sh:` / `worktree_create_ps1:`（分平台）/ `worktree_create:`（共用）/ `worktree_list:` / `worktree_remove:` | 全是原生 git：`git worktree add -b task/<slug> <目录> <base>`、`git worktree list --porcelain`、`git worktree remove <目录>` + `git branch -d` |
+| **<worktree 工具>** | 建 / 列 / 删 worktree 与分支 | `worktree_create_sh:` / `worktree_create_ps1:`（分平台）/ `worktree_create:`（共用）/ `worktree_list:` / `worktree_remove:` | 全是原生 git：`git worktree add -b task/<slug> <仓库父目录>/<仓库名>_wt/<slug> <base>`、`git worktree list --porcelain`、`git worktree remove <目录>` + `git branch -d` |
 | **<门禁命令>** | 单测、类型、层依赖、其它 | `gate_test:` `gate_types:` `gate_layers:` `gate_extra:` | **无**。项目没定义就在任务书里写「本项目无此门禁」，不许假装跑过 |
 | **<截图手段>** | 一次调用拍完多状态、落盘只回路径 | `screenshot:` | 宿主有浏览器工具就用它；没有就走「文字规格 + 未在浏览器验证」这条合法退路（见 `visual-design.md` §八） |
 | **<消息工具>** | 审核者把判定发回 owner、修复轮两边互相唤醒 | 不用配（宿主能力） | 宿主自带的子代理发消息能力（如 `send_message`）；没有就退回「最终回答本身就是那段摘要」，不许自己编一个命令 |
@@ -33,6 +33,20 @@ overlay 没写，用本页的缺省值。**缺省值也不成立时，写「本�
 
 **占位符规则（两个脚本都遵守）**：overlay 里一行等于「没填」，当且仅当它的值**以 `<` 开头**，
 或者是 `无` / `none` / `N/A` / `未定义`。真实命令里可以带 `<slug>`、`<dir>` 这类参数位，不算没填。
+
+### worktree 建在哪（固定，不做成配置项）
+
+```
+<仓库父目录>/<仓库名>_wt/<slug>        # 例：仓库 /x/app ⇒ /x/app_wt/<slug>
+```
+
+- **每个仓库一个专属根**，不共用 `wt/`：共用根时两个仓库的同名 `<slug>` 会撞到同一个目录。
+- **不建在仓库内部**：tsc / eslint / 递归 glob 默认不读 `.git/info/exclude`，会把 worktree 扫进去，
+  出现重复文件、重复索引、莫名其妙的「同名模块」报错。
+- **位置可预测**：给出仓库路径就能推出 worktree 路径，不用翻 `git worktree list` 猜，也不用问上一个 agent。
+- 覆盖只在宿主环境不允许时用（脚本的 `WORKTREE_BASE`，或 overlay 的 `worktree_create_*`）；
+  覆盖过就在 §0 或 §5 记一行「worktree 根：<path>，因为 <原因>」。
+- 机械判断：`git worktree list` 里除主仓外的路径**必须全在这个根下面**。
 
 ## 二、两个固定目录：缺了就建
 
