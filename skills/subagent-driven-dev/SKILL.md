@@ -199,7 +199,7 @@ parent 建档（空文档+worktree+原话）──► owner 调研+写任务书 
 | 开工前定级：这活要不要走全套 | `references/tiers.md` |
 | 写代码时的质量标准（TDD / 性能 / 手搓举证） | `references/quality.md` |
 | 做用户能看见的东西（傻瓜式 / 别自言自语） | `references/ux.md` |
-| 写测试 / 觉得测试太慢 | `references/testing.md` |
+| 要不要写这条测试 / 数据留多少 / 觉得测试太慢 | `references/testing.md` |
 | 跨模块接口、重构触发、落盘格式 | `references/modules.md` |
 | 某一步能不能跳、什么时候必须中断 | `references/roles/writer.md`、`references/roles/investigator.md` 的末节；跨角色见 `references/skip-and-escalate.md` |
 | 谁必须呈报用户、报了没人接怎么办 | `references/skip-and-escalate.md` |
