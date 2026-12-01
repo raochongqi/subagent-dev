@@ -26,7 +26,8 @@
    `.docs/` 与 `.dsh-tmp/<slug>/` 两个目录（脚本会建，并把
    `.dsh-tmp/` 写进 `.git/info/exclude`）。
    **文档在 worktree 里**（`<worktree>/.docs/tasks/<slug>.md`）；主仓不建第二份。级别由 owner 之后定，你不管。
-2. **贴原始信息**：打开 worktree 里那份文档，把用户原话**逐字**贴进 §0，标上时间；有作品件就给路径。
+2. **贴原始信息**：打开 worktree 里那份文档，把用户原话**逐字**追加进 §0，标上时间；有作品件就给路径。
+   **追加，不整份重写**——重写会把模板和后面别人写的内容一起抹掉（见 `references/contracts.md` §三）。
    用户什么都没说，就只写一行 `任务：<slug>`——**不要替他补需求**。
    贴完在 task 分支上提交这一次建档（只提交这一份，别把 worktree 里别的改动带进来）：
    `git -C <worktree> add .docs/tasks/<slug>.md && git -C <worktree> commit -m "docs(<slug>): 建档"`
