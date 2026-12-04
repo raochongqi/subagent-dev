@@ -9,7 +9,7 @@
 #
 # 约定（缺省见 references/environment.md；项目可在 overlay 里覆盖）：
 #   slug        ^[a-z0-9]+(-[a-z0-9]+)*$，同时是分支 task/<slug>
-#   任务文档    <worktree>/.docs/tasks/<slug>.md（§0 = parent 贴的用户原话；§1 = owner 写的任务书；主仓不另写）
+#   任务文档    <worktree>/.docs/tasks/<slug>.md（§0 = lead 贴的用户原话；§1 = owner 写的任务书；主仓不另写）
 #   设计稿      .docs/design/<slug>/（批准后写 DESIGN.lock）
 #   过程产物    <worktree>/.dsh-tmp/<slug>/（截图/日志/图片变体；**固定名**，写进 .git/info/exclude）
 #   worktree    固定 <仓库父目录>/<仓库名>_wt/<slug>（例：/x/app → /x/app_wt/<slug>），
@@ -26,7 +26,7 @@ usage() {
   new-task.sh <slug> [--base <git-ref>] [--overlay <overlay 路径>]
 
   slug        ^[a-z0-9]+(-[a-z0-9]+)*$，同时是分支 task/<slug>
-  任务文档    <worktree>/.docs/tasks/<slug>.md（§0 = parent 贴的用户原话；§1 = owner 写的任务书）
+  任务文档    <worktree>/.docs/tasks/<slug>.md（§0 = lead 贴的用户原话；§1 = owner 写的任务书）
   设计稿      .docs/design/<slug>/（批准后写 DESIGN.lock）
   过程产物    <worktree>/.dsh-tmp/<slug>/（固定名；脚本会写进 .git/info/exclude）
   worktree    <仓库父目录>/<仓库名>_wt/<slug>（例：/x/app → /x/app_wt/<slug>）；
@@ -175,12 +175,12 @@ FILL_NOTE="把用户原话逐字贴进 $DOC 的 §0（带时间；没说就写�
 cat <<EOF
 
 下一步（按顺序，别跳）：
-  1. parent：$FILL_NOTE
-  2. parent：在 task 分支提交建档（只提交这一份；文档在 worktree 里，主仓不另写）：
+  1. lead：$FILL_NOTE
+  2. lead：在 task 分支提交建档（只提交这一份；文档在 worktree 里，主仓不另写）：
        git -C $WT_PATH add .docs/tasks/$SLUG.md .docs/subagent-overlay.md
        git -C $WT_PATH commit -m "docs($SLUG): 建档"
      （overlay 若已经在主干里，就只提交任务文档）
-  3. parent：派 owner——说「你是本任务的 owner」+ $SKILL_DIR/SKILL.md 路径 + 任务文档 + worktree（不给摘要）
+  3. lead：派 owner——说「你是本任务的 owner」+ $SKILL_DIR/SKILL.md 路径 + 任务文档 + worktree（不给摘要）
   4. owner：自己读 SKILL.md 走路线 → 调研 → 定级 → 写 §1（需求带 [→ 来源]、外观行、计划）
   5. owner：跑闸自检（有外观再加 --design / --design-lock）
        $SKILL_DIR/scripts/check-alignment.sh $DOC${DESIGN_ARGS:+ $DESIGN_ARGS} --verify-refs
@@ -191,7 +191,7 @@ cat <<EOF
 提醒：
   · $DESIGN_NOTE
   · 设计稿批准后写 DESIGN.lock（6 必填字段 + 可选 coverage，见 references/contracts.md）
-  · parent 不读源码、不写需求、不定级；任务书是 owner 的 §1
+  · lead 不读源码、不写需求、不定级；任务书是 owner 的 §1
   · 依赖只在主仓装；worktree 里只跑只读命令
   · 结束要清 worktree 与分支，清理前先列一次确认
 EOF

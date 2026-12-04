@@ -64,7 +64,7 @@ REF_EXTS="${REF_EXTS:-}"
 # 路径解析：绝对路径 > 任务书所在树的根 > 主仓根 > 给它的 base 目录。
 # 任务书里写的是「仓库根相对」路径（.docs/design/...），脚本却曾经在 lock 旁边再拼一次，
 # 结果是 .docs/design/<slug>/.docs/design/<slug>/mock.html —— 按规范布局永远红。
-# 根必须从**任务书所在目录**算：parent 在主仓里拿 worktree 的文档重跑闸门时，cwd 不是那棵树。
+# 根必须从**任务书所在目录**算：lead 在主仓里拿 worktree 的文档重跑闸门时，cwd 不是那棵树。
 BRIEF_DIR=$(cd "$(dirname "$BRIEF")" && pwd)
 REPO_ROOT=$(git -C "$BRIEF_DIR" rev-parse --show-toplevel 2>/dev/null || true)
 # worktree 里 toplevel 是 worktree 自己；但设计稿可能已经合并进主仓、
@@ -114,6 +114,14 @@ extract_loose_block() {
 lock_field() {  # $1=block  $2=key
   printf '%s' "$1" | grep -m1 -iE "^[[:space:]]*$2[[:space:]]*[:：]" | sed -E "s/^[^:：]*[:：][[:space:]]*//" | sed -E 's/[[:space:]]+$//'
 }
+
+# ---------------------------------------------------------------
+# 0) 完成判据：验收链的源头。缺了它，§1.7 的验收指标就没有依据
+# ---------------------------------------------------------------
+if ! grep -qE '^[[:space:]]*完成判据[[:space:]]*[:：][[:space:]]*[^[:space:]<]' "$BRIEF"; then
+  echo "✗ 缺少「完成判据：…」——用户怎么判断这件事做完了。它是验收指标的源头，不能由 lead 或 owner 代填。"
+  bump 1
+fi
 
 # ---------------------------------------------------------------
 # 1) 需求区
@@ -278,7 +286,7 @@ if [ "$need_lock" -eq 1 ]; then
   done
   [ -n "$missing" ] && fail2 "设计锁字段缺失：$missing（design/sha256/viewport/approved_at/approved_by/approved_quote 必填；approved_quote 是用户原话）"
 
-  # 代批：批准人不是用户时，必须留下用户授权的原话（没有授权原话的代批就是 parent 自证）
+  # 代批：批准人不是用户时，必须留下用户授权的原话（没有授权原话的代批就是 lead 自证）
   ab=$(lock_field "$BRIEF_BLOCK" approved_by)
   case "$ab" in 用户|user|User|'') ;; *)
     dq=$(lock_field "$BRIEF_BLOCK" delegated_quote)
